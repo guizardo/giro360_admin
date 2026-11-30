@@ -41,6 +41,8 @@ export interface Empresa {
   pesquisa_codigo_interno: boolean;
   // Simulador da Reforma (CBS 2027 + Fornecedores do Simples) liberado no giro_web; so superadmin altera
   simulador_reforma: boolean;
+  // Ajustador de preco (grava preco novo no Retaguarda pelo simulador); so superadmin altera
+  ajustador_preco: boolean;
   created_at: string;
   // Tunnel principal (LEFT JOIN tunnel_portas WHERE principal = true)
   porta_id: number | null;
