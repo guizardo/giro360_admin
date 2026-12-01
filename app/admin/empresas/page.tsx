@@ -188,10 +188,6 @@ export default function EmpresasPage() {
     try { await api.atualizarEmpresa(e.cnpj, { simulador_reforma: !e.simulador_reforma }); carregar(); }
     catch (err: unknown) { alert(err instanceof Error ? err.message : 'Erro.'); }
   }
-  async function toggleAjustadorPreco(e: Empresa) {
-    try { await api.atualizarEmpresa(e.cnpj, { ajustador_preco: !e.ajustador_preco }); carregar(); }
-    catch (err: unknown) { alert(err instanceof Error ? err.message : 'Erro.'); }
-  }
 
   function abrirExcluirEmpresa(e: Empresa) {
     setConfirmExcluirTexto('');
@@ -894,15 +890,6 @@ export default function EmpresasPage() {
                           </button>
                         ) : e.simulador_reforma && (
                           <span className="px-2 py-1 text-xs rounded bg-amber-100 text-amber-800">🧾 Simulador Reforma habilitado</span>
-                        )}
-                        {usuario?.role === 'superadmin' ? (
-                          <button onClick={() => toggleAjustadorPreco(e)}
-                            title="Permite gravar o preço novo no simulador e enviá-lo ao Retaguarda (fila de atualização de preço ou troca direta, conforme a CONFIG do cliente). Precisa do Simulador Reforma; vale no próximo login."
-                            className={`px-2 py-1 text-xs rounded transition-colors ${e.ajustador_preco ? 'bg-rose-100 text-rose-800 hover:bg-rose-200' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
-                            💲 Ajustador de preço {e.ajustador_preco ? 'habilitado' : 'desabilitado'}
-                          </button>
-                        ) : e.ajustador_preco && (
-                          <span className="px-2 py-1 text-xs rounded bg-rose-100 text-rose-800">💲 Ajustador de preço habilitado</span>
                         )}
                         {usuario?.role === 'superadmin' && (
                           <button onClick={() => abrirExcluirEmpresa(e)}
