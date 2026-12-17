@@ -184,6 +184,10 @@ export default function EmpresasPage() {
     try { await api.atualizarEmpresa(e.cnpj, { pesquisa_codigo_interno: !e.pesquisa_codigo_interno }); carregar(); }
     catch (err: unknown) { alert(err instanceof Error ? err.message : 'Erro.'); }
   }
+  async function toggleSimuladorCadastro(e: Empresa) {
+    try { await api.atualizarEmpresa(e.cnpj, { simulador_cadastro: !e.simulador_cadastro }); carregar(); }
+    catch (err: unknown) { alert(err instanceof Error ? err.message : 'Erro.'); }
+  }
   async function toggleSimuladorReforma(e: Empresa) {
     try { await api.atualizarEmpresa(e.cnpj, { simulador_reforma: !e.simulador_reforma }); carregar(); }
     catch (err: unknown) { alert(err instanceof Error ? err.message : 'Erro.'); }
@@ -890,6 +894,15 @@ export default function EmpresasPage() {
                           </button>
                         ) : e.simulador_reforma && (
                           <span className="px-2 py-1 text-xs rounded bg-amber-100 text-amber-800">🧾 Simulador Reforma habilitado</span>
+                        )}
+                        {usuario?.role === 'superadmin' && e.simulador_reforma ? (
+                          <button onClick={() => toggleSimuladorCadastro(e)}
+                            title="Cliente novo, só com cadastro de produtos: o Simulador lista todo o cadastro da loja em vez de só os produtos do giro (vendas/compras/estoque). Vale no próximo login do usuário."
+                            className={`px-2 py-1 text-xs rounded transition-colors ${e.simulador_cadastro ? 'bg-orange-100 text-orange-800 hover:bg-orange-200' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
+                            📋 Simulador pelo cadastro {e.simulador_cadastro ? 'ativo' : 'inativo'}
+                          </button>
+                        ) : e.simulador_cadastro && (
+                          <span className="px-2 py-1 text-xs rounded bg-orange-100 text-orange-800">📋 Simulador pelo cadastro ativo</span>
                         )}
                         {usuario?.role === 'superadmin' && (
                           <button onClick={() => abrirExcluirEmpresa(e)}
