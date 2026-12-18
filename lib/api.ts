@@ -176,6 +176,11 @@ export interface TunnelPorta {
   atualizacao_tentativas_falhas?: number;
   atualizacao_status?: string | null;
   atualizacao_ultima_tentativa?: string | null;
+  // Teste local das portas, reportado pelo CloudflaredService (sem passar pelo tunnel)
+  teste_local_em?: string | null;
+  teste_local_ok?: boolean | null;
+  teste_local?: { nome: string; porta: number | null; protocolo: string; ok: boolean;
+    http_status: number | null; tempo_ms: number | null; etapa: string; erro: string }[] | null;
   // health (só presente no endpoint /health)
   status?: string;
   connections?: number;

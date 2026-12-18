@@ -1171,6 +1171,23 @@ export default function EmpresasPage() {
                               </span>
                             )}
                           </div>
+                          {/* Teste local das portas (feito pelo CloudflaredService dentro do cliente) */}
+                          {p.teste_local_em && p.teste_local && p.teste_local.length > 0 && (
+                            <div className="mt-1.5 space-y-0.5">
+                              {p.teste_local.map((r, i) => (
+                                <div key={i} className={`text-xs ${r.ok ? 'text-green-700' : 'text-red-600'}`}
+                                     title={r.erro || undefined}>
+                                  🏠 {r.ok ? '✓' : '✗'} Teste local {r.nome} :{r.porta}
+                                  {r.ok
+                                    ? <> — login OK{r.tempo_ms != null && <> em {r.tempo_ms}ms</>}</>
+                                    : <> — {r.erro || `falhou (${r.etapa})`}</>}
+                                </div>
+                              ))}
+                              <div className="text-[11px] text-gray-400">
+                                feito pelo CloudflaredService na máquina do cliente · {tempoRelativo(p.teste_local_em)}
+                              </div>
+                            </div>
+                          )}
                           {/* Versão ativa do MVC_LOGIDOC (reportada pelo CloudflaredService) */}
                           {p.versao_atual && (
                             <div className="mt-1.5">
