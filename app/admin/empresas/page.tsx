@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { api, getUsuario, type Empresa, type TunnelPorta, type TunnelHealth, type Usuario, type SecurityAlert, type Release, type PerfilProvisionamento, type TesteTunnel } from '@/lib/api';
 import { crypt } from '@/lib/crypt';
+import CodigoInstalacaoModal from './CodigoInstalacao';
 
 // Formata progressivamente os dígitos do CNPJ como 00.000.000/0000-00 —
 // só para exibição; o estado continua guardando somente dígitos.
@@ -71,7 +72,7 @@ const STATUS_COR: Record<string, { dot: string; text: string; label: string }> =
   erro:         { dot: 'bg-red-400',    text: 'text-red-500',    label: 'Erro CF'      },
 };
 
-type Modal = null | 'empresa' | 'portas' | 'nova-porta' | 'instalar' | 'setup-token' | 'credenciais' | 'ini-padrao' | 'excluir-empresa' | 'agendar-atualizacao' | 'agendar-servico' | 'agendar-giro' | 'perfil-provisionamento';
+type Modal = null | 'empresa' | 'portas' | 'nova-porta' | 'instalar' | 'setup-token' | 'credenciais' | 'ini-padrao' | 'excluir-empresa' | 'agendar-atualizacao' | 'agendar-servico' | 'agendar-giro' | 'perfil-provisionamento' | 'codigo-instalacao';
 
 export default function EmpresasPage() {
   const [usuario, setUsuario]         = useState<Usuario | null>(null);
@@ -952,6 +953,12 @@ export default function EmpresasPage() {
         </div>
       )}
 
+      {/* ── Modal Código de instalação (autoprovisionamento) ──────── */}
+      {modal === 'codigo-instalacao' && empresaSel && (
+        <CodigoInstalacaoModal cnpj={empresaSel.cnpj} razaoSocial={empresaSel.razao_social}
+          onFechar={() => setModal('portas')} />
+      )}
+
       {/* ── Modal Portas / Tunnels ───────────────────────────────── */}
       {modal === 'portas' && empresaSel && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
@@ -986,6 +993,11 @@ export default function EmpresasPage() {
                   title="Gira a installer_key desta empresa — clientes com o INI antigo param de sincronizar até receberem um novo"
                   className="px-3 py-1.5 text-xs bg-amber-100 text-amber-700 rounded-lg hover:bg-amber-200 transition-colors">
                   🔑 Chave instalador
+                </button>
+                <button onClick={() => setModal('codigo-instalacao')}
+                  title="Gera o código que o técnico digita no CloudflaredService para instalar tudo automaticamente"
+                  className="px-3 py-1.5 text-xs bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors">
+                  🚀 Código de instalação
                 </button>
                 <button onClick={() => portaPrincipal && gerarSetupToken(portaPrincipal)}
                   disabled={!portaPrincipal?.cf_tunnel_id}

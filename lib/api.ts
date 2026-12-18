@@ -71,6 +71,35 @@ export interface Empresa {
   monitor_giro_atualizacao_status?: 'pendente' | 'concluido' | 'falhou' | null;
 }
 
+// Código de instalação (autoprovisionamento do CloudflaredService)
+export interface CodigoInstalacaoGerado {
+  ok: boolean;
+  id: number;
+  codigo: string;            // XXXX-XXXX-XXXX — só devolvido na geração
+  razao_social: string;
+  expira_em: string;
+  validade_horas: number;
+  travado_ao_equipamento: boolean;
+  aviso: string;
+}
+
+export interface CodigoInstalacao {
+  id: number;
+  codigo_sufixo: string;
+  created_at: string;
+  expires_at: string;
+  used_at: string | null;
+  revogado_at: string | null;
+  travado_ao_equipamento: boolean;
+  machine_id: string | null;
+  hostname: string | null;
+  arquitetura: string | null;
+  versao_servico: string | null;
+  ip_origem: string | null;
+  criado_por_nome: string | null;
+  status: 'ativo' | 'usado' | 'revogado' | 'expirado';
+}
+
 // Apps por empresa (sem porta/tunnel) com versão e atualização agendada
 export type ProdutoEmpresa = 'monitor_giro';
 
@@ -341,6 +370,16 @@ export const api = {
     req<SecurityAlert[]>(`/empresas/${cnpj}/security-alerts`),
   regenerarInstallerKey: (cnpj: string) =>
     req<{ ok: boolean; aviso: string }>(`/empresas/${cnpj}/installer-key/regenerar`, { method: 'POST' }),
+  // Autoprovisionamento: código de instalação (CloudflaredService.exe /ativar CODIGO)
+  gerarCodigoInstalacao: (cnpj: string, validade_horas: number, machine_id?: string) =>
+    req<CodigoInstalacaoGerado>(`/empresas/${cnpj}/codigo-instalacao`, {
+      method: 'POST',
+      body: JSON.stringify(machine_id ? { validade_horas, machine_id } : { validade_horas }),
+    }),
+  listarCodigosInstalacao: (cnpj: string) =>
+    req<CodigoInstalacao[]>(`/empresas/${cnpj}/codigos-instalacao`),
+  revogarCodigosInstalacao: (cnpj: string) =>
+    req<{ ok: boolean; revogados: number }>(`/empresas/${cnpj}/codigos-instalacao`, { method: 'DELETE' }),
   editarCredenciais: (cnpj: string, id: number, api_usuario: string, api_senha: string) =>
     req<TunnelPorta>(`/empresas/${cnpj}/portas/${id}`, { method: 'PUT', body: JSON.stringify({ api_usuario, api_senha }) }),
   regenerarApiKey: (cnpj: string, id: number) =>
