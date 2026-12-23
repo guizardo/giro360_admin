@@ -1087,6 +1087,9 @@ export default function EmpresasPage() {
                             <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded font-mono">
                               :{p.porta_local} {p.protocolo}
                             </span>
+                            <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${p.ativo ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+                              {p.ativo ? 'Ativa' : 'Desativada'}
+                            </span>
                           </div>
 
                           {p.cf_tunnel_id ? (
@@ -1245,13 +1248,13 @@ export default function EmpresasPage() {
                             ✏ Editar
                           </button>
                           <button onClick={() => alternarAtivoPorta(p)} disabled={salvando}
-                            title="Controla se o CloudflaredService considera este produto necessário pra este cliente"
+                            title={p.ativo ? 'Tira o endereço da internet e para o serviço no cliente' : 'Volta o endereço para a internet e inicia o serviço no cliente'}
                             className={`px-2.5 py-1 text-xs rounded transition-colors disabled:opacity-50 whitespace-nowrap ${
                               p.ativo
-                                ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                                : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                                ? 'bg-red-50 text-red-600 hover:bg-red-100'
+                                : 'bg-emerald-600 text-white hover:bg-emerald-700'
                             }`}>
-                            {p.ativo ? '🔌 Habilitado' : '🔌 Desabilitado'}
+                            {p.ativo ? 'Desativar' : 'Ativar'}
                           </button>
                           {!p.cf_tunnel_id ? (
                             <button onClick={() => criarTunnelPorta(p)} disabled={salvando}
