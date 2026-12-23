@@ -538,6 +538,7 @@ export default function EmpresasPage() {
     try {
       const salva = await api.editarPorta(empresaSel.cnpj, porta.id, { ativo: !porta.ativo });
       if (salva.aviso) alert(salva.aviso);
+      setTesteResultado(t => { const n = { ...t }; delete n[porta.id]; return n; });
       const rows = await api.getPortas(empresaSel.cnpj);
       setPortas(rows);
     } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Erro.'); }
@@ -1094,17 +1095,23 @@ export default function EmpresasPage() {
 
                           {p.cf_tunnel_id ? (
                             <>
+                              {!p.ativo ? (
+                                <div className="mb-1 text-xs text-red-700">
+                                  Fora da internet. Clique em <b>Ativar</b> para voltar; o serviço no cliente inicia em até 1 hora.
+                                </div>
+                              ) : (
                               <div className="flex items-center gap-2 mb-1">
                                 <span className={`inline-flex items-center gap-1 text-xs font-medium ${sc.text}`}>
                                   <span className={`w-2 h-2 rounded-full ${sc.dot} ${h?.status === 'healthy' ? 'animate-pulse' : ''}`} />
                                   {sc.label}
                                   {h?.connections !== undefined && h.connections > 0 && (
-                                    <span className="text-gray-400 ml-1">· {h.connections} conexão{h.connections !== 1 ? 'ões' : ''}</span>
+                                    <span className="text-gray-400 ml-1">· {h.connections} {h.connections !== 1 ? 'conexões' : 'conexão'}</span>
                                   )}
                                 </span>
                               </div>
+                              )}
                               <code className="text-xs text-indigo-600 truncate block">{p.backend_url}</code>
-                              {testeResultado[p.id] && (
+                              {p.ativo && testeResultado[p.id] && (
                                 !('alcancavel' in testeResultado[p.id]) ? (
                                   <div className="mt-1 text-xs text-red-600">
                                     🧪 Falha ao testar: {(testeResultado[p.id] as { erro: string }).erro}
@@ -1185,7 +1192,7 @@ export default function EmpresasPage() {
                             )}
                           </div>
                           {/* Teste local das portas (feito pelo CloudflaredService dentro do cliente) */}
-                          {p.teste_local_em && p.teste_local && p.teste_local.length > 0 && (
+                          {p.ativo && p.teste_local_em && p.teste_local && p.teste_local.length > 0 && (
                             <div className="mt-1.5 space-y-0.5">
                               {p.teste_local.map((r, i) => (
                                 <div key={i} className={`text-xs ${r.ok ? 'text-green-700' : 'text-red-600'}`}
@@ -1202,7 +1209,7 @@ export default function EmpresasPage() {
                             </div>
                           )}
                           {/* Teste final pelo tunnel (pedido pelo CloudflaredService depois de instalar) */}
-                          {p.teste_tunnel_em && p.teste_tunnel && (
+                          {p.ativo && p.teste_tunnel_em && p.teste_tunnel && (
                             <div className={`mt-1 text-xs ${p.teste_tunnel_ok ? 'text-green-700' : 'text-red-600'}`}>
                               🌐 {p.teste_tunnel_ok ? '✓' : '✗'} Teste pelo túnel
                               {p.teste_tunnel_ok
@@ -1263,7 +1270,8 @@ export default function EmpresasPage() {
                             </button>
                           ) : (
                             <>
-                              <button onClick={() => testarPorta(p)} disabled={!!testando[p.id]}
+                              <button onClick={() => testarPorta(p)} disabled={!p.ativo || !!testando[p.id]}
+                                title={p.ativo ? undefined : 'Ative a porta para testar'}
                                 className="px-2.5 py-1 text-xs bg-cyan-100 text-cyan-700 rounded hover:bg-cyan-200 transition-colors disabled:opacity-50 whitespace-nowrap">
                                 {testando[p.id] ? '🧪 Testando...' : '🧪 Testar'}
                               </button>
