@@ -181,6 +181,7 @@ export interface TunnelPorta {
   teste_local_ok?: boolean | null;
   teste_local?: { nome: string; porta: number | null; protocolo: string; ok: boolean;
     http_status: number | null; tempo_ms: number | null; etapa: string; erro: string }[] | null;
+  aviso?: string; // salvou, mas a Cloudflare nao foi atualizada
   // Teste de ponta a ponta pelo tunnel, pedido pelo CloudflaredService
   teste_tunnel_em?: string | null;
   teste_tunnel_ok?: boolean | null;

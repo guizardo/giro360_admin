@@ -178,6 +178,7 @@ export default function EmpresasPage() {
     catch (err: unknown) { alert(err instanceof Error ? err.message : 'Erro.'); }
   }
   async function toggleGiroHabilitado(e: Empresa) {
+    if (e.giro_habilitado && !confirm('Desabilitar o Giro desta empresa?\n\nO serviço MonitorGiro será parado no servidor do cliente em até 1 hora. Nada é desinstalado: ao habilitar de novo, ele volta.')) return;
     try { await api.atualizarEmpresa(e.cnpj, { giro_habilitado: !e.giro_habilitado }); carregar(); }
     catch (err: unknown) { alert(err instanceof Error ? err.message : 'Erro.'); }
   }
@@ -508,8 +509,15 @@ export default function EmpresasPage() {
     finally { setSalvando(false); }
   }
 
+  // O CloudflaredService (1.1.2.2+) para o serviço do produto sem nenhuma porta ativa.
+  function avisoParada(porta: TunnelPorta) {
+    if (portas.some(p => p.id !== porta.id && p.ativo && p.produto === porta.produto))
+      return 'O serviço continua rodando, porque outra porta ativa usa o mesmo programa.';
+    return 'O serviço será parado no servidor do cliente em até 1 hora, inclusive para quem acessa pela rede local. Nada é desinstalado.';
+  }
+
   async function removerPorta(porta: TunnelPorta) {
-    if (!empresaSel || !confirm(`Remover porta ${porta.porta_local} (${porta.nome})?`)) return;
+    if (!empresaSel || !confirm(`Remover porta ${porta.porta_local} (${porta.nome})?${porta.ativo ? `\n\n${avisoParada(porta)}` : ''}`)) return;
     setSalvando(true);
     try {
       await api.removerPorta(empresaSel.cnpj, porta.id);
@@ -525,9 +533,11 @@ export default function EmpresasPage() {
   // Não precisa de tunnel pra alternar (diferente de testar/remover tunnel).
   async function alternarAtivoPorta(porta: TunnelPorta) {
     if (!empresaSel) return;
+    if (porta.ativo && !confirm(`Desativar a porta ${porta.porta_local} (${porta.nome})?\n\nO endereço sai da internet agora. ${avisoParada(porta)}`)) return;
     setSalvando(true);
     try {
-      await api.editarPorta(empresaSel.cnpj, porta.id, { ativo: !porta.ativo });
+      const salva = await api.editarPorta(empresaSel.cnpj, porta.id, { ativo: !porta.ativo });
+      if (salva.aviso) alert(salva.aviso);
       const rows = await api.getPortas(empresaSel.cnpj);
       setPortas(rows);
     } catch (e: unknown) { alert(e instanceof Error ? e.message : 'Erro.'); }
