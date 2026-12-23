@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { api, getUsuario, type Pacote, type Usuario } from '@/lib/api';
+import { lerVersaoExe, produtoPorNomeExe } from '@/lib/exeVersion';
 
 const COMPONENTE_LABEL: Record<string, string> = {
   mvc_logidoc: 'MVC_LOGIDOC (exe + DLLs)',
@@ -48,6 +49,7 @@ export default function PacotesPage() {
   const [formArquitetura, setFormArquitetura] = useState('');
   const [formChangelog, setFormChangelog]   = useState('');
   const [formArquivo, setFormArquivo]       = useState<File | null>(null);
+  const [versaoLida, setVersaoLida] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [baixando, setBaixando] = useState<number | null>(null);
   const [excluir, setExcluir]   = useState<Pacote | null>(null);
@@ -68,8 +70,22 @@ export default function PacotesPage() {
   });
 
   function abrirUpload() {
-    setFormComponente('mvc_logidoc'); setFormVersao(''); setFormArquitetura(''); setFormChangelog(''); setFormArquivo(null);
+    setFormComponente('mvc_logidoc'); setFormVersao(''); setFormArquitetura(''); setFormChangelog(''); setFormArquivo(null); setVersaoLida(false);
     setModal('upload');
+  }
+
+  // .exe solto: preenche componente e versao pelo proprio arquivo. Num .zip (ou
+  // no cloudflared, sem FileVersion util) os campos continuam manuais.
+  async function escolherArquivo(arquivo: File | null) {
+    setFormArquivo(arquivo);
+    setVersaoLida(false);
+    if (!arquivo || !/\.exe$/i.test(arquivo.name)) return;
+    const produto = produtoPorNomeExe(arquivo.name);
+    if (produto && produto !== 'cloudflared_service') { setFormComponente(produto); setFormArquitetura(''); }
+    try {
+      const v = await lerVersaoExe(arquivo);
+      if (v) { setFormVersao(v); setVersaoLida(true); }
+    } catch { /* sem versao legivel -- fica o campo manual */ }
   }
 
   async function enviarPacote() {
@@ -217,9 +233,10 @@ export default function PacotesPage() {
               <div className={(formComponente === 'cloudflared' || formComponente === 'petshop_web') ? 'grid grid-cols-2 gap-3' : ''}>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Versão</label>
-                  <input value={formVersao} onChange={e => setFormVersao(e.target.value)}
+                  <input value={formVersao} onChange={e => { setFormVersao(e.target.value); setVersaoLida(false); }}
                     placeholder="1.2.3.7"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  {versaoLida && <p className="text-xs text-green-700 mt-1">Versão lida do arquivo.</p>}
                 </div>
                 {formComponente === 'cloudflared' && (
                   <div>
@@ -254,7 +271,7 @@ export default function PacotesPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Arquivo</label>
-                <input type="file" onChange={e => setFormArquivo(e.target.files?.[0] || null)}
+                <input type="file" onChange={e => escolherArquivo(e.target.files?.[0] || null)}
                   className="w-full text-sm text-gray-600" />
               </div>
             </div>
