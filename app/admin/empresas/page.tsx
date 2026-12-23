@@ -859,7 +859,12 @@ export default function EmpresasPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1.5">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        <button onClick={() => { setEmpresaSel(e); setModal('codigo-instalacao'); }}
+                          title="Gera o código que o técnico digita no CloudflaredService para instalar tudo automaticamente"
+                          className="px-2 py-1 text-xs bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors font-medium whitespace-nowrap">
+                          🚀 Código de instalação
+                        </button>
                         <button onClick={() => abrirPortas(e)}
                           className="px-2 py-1 text-xs bg-orange-50 text-orange-700 rounded hover:bg-orange-100 transition-colors font-medium">
                           🌐 Tunnels
@@ -956,7 +961,7 @@ export default function EmpresasPage() {
       {/* ── Modal Código de instalação (autoprovisionamento) ──────── */}
       {modal === 'codigo-instalacao' && empresaSel && (
         <CodigoInstalacaoModal cnpj={empresaSel.cnpj} razaoSocial={empresaSel.razao_social}
-          onFechar={() => setModal('portas')} />
+          onFechar={() => setModal(null)} />
       )}
 
       {/* ── Modal Portas / Tunnels ───────────────────────────────── */}
@@ -993,11 +998,6 @@ export default function EmpresasPage() {
                   title="Gira a installer_key desta empresa — clientes com o INI antigo param de sincronizar até receberem um novo"
                   className="px-3 py-1.5 text-xs bg-amber-100 text-amber-700 rounded-lg hover:bg-amber-200 transition-colors">
                   🔑 Chave instalador
-                </button>
-                <button onClick={() => setModal('codigo-instalacao')}
-                  title="Gera o código que o técnico digita no CloudflaredService para instalar tudo automaticamente"
-                  className="px-3 py-1.5 text-xs bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors">
-                  🚀 Código de instalação
                 </button>
                 <button onClick={() => portaPrincipal && gerarSetupToken(portaPrincipal)}
                   disabled={!portaPrincipal?.cf_tunnel_id}
@@ -1186,6 +1186,16 @@ export default function EmpresasPage() {
                               <div className="text-[11px] text-gray-400">
                                 feito pelo CloudflaredService na máquina do cliente · {tempoRelativo(p.teste_local_em)}
                               </div>
+                            </div>
+                          )}
+                          {/* Teste final pelo tunnel (pedido pelo CloudflaredService depois de instalar) */}
+                          {p.teste_tunnel_em && p.teste_tunnel && (
+                            <div className={`mt-1 text-xs ${p.teste_tunnel_ok ? 'text-green-700' : 'text-red-600'}`}>
+                              🌐 {p.teste_tunnel_ok ? '✓' : '✗'} Teste pelo túnel
+                              {p.teste_tunnel_ok
+                                ? <> — {p.teste_tunnel.nota || `login OK${p.teste_tunnel.tempo_ms != null ? ` em ${p.teste_tunnel.tempo_ms}ms` : ''}`}</>
+                                : <> — {p.teste_tunnel.erro}</>}
+                              <span className="text-gray-400"> · {tempoRelativo(p.teste_tunnel_em)}</span>
                             </div>
                           )}
                           {/* Versão ativa do MVC_LOGIDOC (reportada pelo CloudflaredService) */}

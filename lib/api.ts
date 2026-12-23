@@ -181,6 +181,10 @@ export interface TunnelPorta {
   teste_local_ok?: boolean | null;
   teste_local?: { nome: string; porta: number | null; protocolo: string; ok: boolean;
     http_status: number | null; tempo_ms: number | null; etapa: string; erro: string }[] | null;
+  // Teste de ponta a ponta pelo tunnel, pedido pelo CloudflaredService
+  teste_tunnel_em?: string | null;
+  teste_tunnel_ok?: boolean | null;
+  teste_tunnel?: { http_status: number | null; tempo_ms: number | null; erro: string; nota: string } | null;
   // health (só presente no endpoint /health)
   status?: string;
   connections?: number;
